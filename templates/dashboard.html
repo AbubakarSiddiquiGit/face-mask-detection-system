@@ -1,0 +1,31 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<h1 class="text-3xl font-bold text-white mb-2">Welcome, {{ session.username }}!</h1>
+<p class="text-gray-400 mb-8">Select an action to get started.</p>
+
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    <a href="{{ url_for('image_detection') }}" class="p-6 text-left bg-gray-800 rounded-lg shadow-md hover:bg-gray-700 transition-all duration-300 border border-gray-700">
+        <h3 class="text-xl font-bold text-white">Image Detection</h3>
+        <p class="mt-4 text-gray-400">Upload an image to detect face masks.</p>
+    </a>
+    <a href="{{ url_for('live_detection') }}" class="p-6 text-left bg-gray-800 rounded-lg shadow-md hover:bg-gray-700 transition-all duration-300 border border-gray-700">
+        <h3 class="text-xl font-bold text-white">Live Detection</h3>
+        <p class="mt-4 text-gray-400">Use a live camera feed for real-time mask detection.</p>
+    </a>
+    {% if session.user_role in ['Admin', 'Super Admin'] %}
+    <a href="{{ url_for('logs') }}" class="p-6 text-left bg-gray-800 rounded-lg shadow-md hover:bg-gray-700 transition-all duration-300 border border-gray-700">
+        <h3 class="text-xl font-bold text-white">Detection Logs</h3>
+        <p class="mt-4 text-gray-400">View, filter, and export detection history.</p>
+    </a>
+    <a href="{{ url_for('users') }}" class="p-6 text-left bg-gray-800 rounded-lg shadow-md hover:bg-gray-700 transition-all duration-300 border border-gray-700">
+        <h3 class="text-xl font-bold text-white">User Management</h3>
+        <p class="mt-4 text-gray-400">Add, edit, or disable user accounts.</p>
+    </a>
+    <a href="{{ url_for('config') }}" class="p-6 text-left bg-gray-800 rounded-lg shadow-md hover:bg-gray-700 transition-all duration-300 border border-gray-700">
+        <h3 class="text-xl font-bold text-white">System Configuration</h3>
+        <p class="mt-4 text-gray-400">Adjust system settings.</p>
+    </a>
+    {% endif %}
+</div>
+{% endblock %}

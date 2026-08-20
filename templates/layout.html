@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Face Mask Detection System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body class="bg-gray-900 text-gray-100">
+
+    {% if session.user_id %}
+    <div class="flex h-screen">
+        <!-- Sidebar -->
+        <div class="flex flex-col w-64 bg-gray-800 border-r border-gray-700">
+            <div class="flex items-center justify-center h-20 border-b border-gray-700">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 20.944A12.02 12.02 0 0012 22a12.02 12.02 0 009-1.056c.343-.344.662-.702.944-1.084a11.955 11.955 0 00-1.056-11.944z" /></svg>
+                <span class="ml-3 text-xl font-bold text-white">FMD System</span>
+            </div>
+            <nav class="flex-1 px-4 py-6 space-y-2">
+                <a href="{{ url_for('dashboard') }}" class="flex items-center w-full px-4 py-3 text-sm font-medium text-left rounded-lg transition-colors duration-200 {% if 'dashboard' in request.path %}bg-cyan-600 text-white{% else %}text-gray-300 hover:bg-gray-700 hover:text-white{% endif %}">Dashboard</a>
+                <a href="{{ url_for('image_detection') }}" class="flex items-center w-full px-4 py-3 text-sm font-medium text-left rounded-lg transition-colors duration-200 {% if 'image-detection' in request.path %}bg-cyan-600 text-white{% else %}text-gray-300 hover:bg-gray-700 hover:text-white{% endif %}">Image Detection</a>
+                <a href="{{ url_for('live_detection') }}" class="flex items-center w-full px-4 py-3 text-sm font-medium text-left rounded-lg transition-colors duration-200 {% if 'live-detection' in request.path %}bg-cyan-600 text-white{% else %}text-gray-300 hover:bg-gray-700 hover:text-white{% endif %}">Live Detection</a>
+                {% if session.user_role in ['Admin', 'Super Admin'] %}
+                <a href="{{ url_for('logs') }}" class="flex items-center w-full px-4 py-3 text-sm font-medium text-left rounded-lg transition-colors duration-200 {% if 'logs' in request.path %}bg-cyan-600 text-white{% else %}text-gray-300 hover:bg-gray-700 hover:text-white{% endif %}">Detection Logs</a>
+                <a href="{{ url_for('users') }}" class="flex items-center w-full px-4 py-3 text-sm font-medium text-left rounded-lg transition-colors duration-200 {% if 'users' in request.path %}bg-cyan-600 text-white{% else %}text-gray-300 hover:bg-gray-700 hover:text-white{% endif %}">User Management</a>
+                <a href="{{ url_for('config') }}" class="flex items-center w-full px-4 py-3 text-sm font-medium text-left rounded-lg transition-colors duration-200 {% if 'config' in request.path %}bg-cyan-600 text-white{% else %}text-gray-300 hover:bg-gray-700 hover:text-white{% endif %}">System Config</a>
+                {% endif %}
+            </nav>
+            <div class="px-4 py-4 border-t border-gray-700">
+                <a href="{{ url_for('logout') }}" class="flex items-center w-full px-4 py-3 text-sm font-medium text-left text-gray-300 rounded-lg hover:bg-gray-700 hover:text-white transition-colors duration-200">Logout</a>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="flex-1 flex flex-col overflow-hidden">
+            <header class="flex items-center justify-end h-16 px-6 bg-gray-800 border-b border-gray-700">
+                 <div class="flex items-center">
+                    <span class="text-right">
+                        <p class="font-semibold text-white">{{ session.username }}</p>
+                        <p class="text-xs text-cyan-400">{{ session.user_role }}</p>
+                    </span>
+                 </div>
+            </header>
+            <main class="flex-1 overflow-x-hidden overflow-y-auto bg-gray-800 p-4 sm:p-6 lg:p-8">
+                {% block content %}{% endblock %}
+            </main>
+        </div>
+    </div>
+    {% else %}
+        {% block auth_content %}{% endblock %}
+    {% endif %}
+</body>
+</html>

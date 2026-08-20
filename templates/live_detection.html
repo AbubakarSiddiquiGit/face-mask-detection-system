@@ -1,0 +1,102 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="space-y-6">
+    <div class="bg-gray-800 border border-gray-700 p-6 rounded-lg flex items-center justify-between">
+        <h2 class="text-xl font-bold text-white">Live Camera Detection</h2>
+        <div class="flex items-center space-x-4">
+            <button id="startButton" class="flex items-center px-6 py-2 bg-green-600 text-white rounded-md hover:bg-green-700">Start Camera</button>
+            <button id="stopButton" class="flex items-center px-6 py-2 bg-red-600 text-white rounded-md hover:bg-red-700 hidden">Stop Camera</button>
+        </div>
+    </div>
+    <div class="bg-gray-800 border border-gray-700 p-6 rounded-lg">
+        <div class="relative w-full aspect-video bg-gray-900 rounded-md overflow-hidden">
+            <video id="video" autoplay playsinline class="w-full h-full object-cover"></video>
+            <canvas id="canvas" class="absolute top-0 left-0 w-full h-full"></canvas>
+            <div id="placeholder" class="absolute inset-0 flex flex-col items-center justify-center text-gray-500">
+                <p>Camera is off. Click "Start Camera" to begin detection.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const video = document.getElementById('video');
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    const startButton = document.getElementById('startButton');
+    const stopButton = document.getElementById('stopButton');
+    const placeholder = document.getElementById('placeholder');
+    let stream;
+    let intervalId;
+
+    async function startCamera() {
+        try {
+            stream = await navigator.mediaDevices.getUserMedia({ video: true });
+            video.srcObject = stream;
+            placeholder.classList.add('hidden');
+            startButton.classList.add('hidden');
+            stopButton.classList.remove('hidden');
+            video.onloadedmetadata = () => {
+                canvas.width = video.videoWidth;
+                canvas.height = video.videoHeight;
+                intervalId = setInterval(scanFrame, 1000); // Scan every second
+            };
+        } catch (err) {
+            console.error("Error accessing camera:", err);
+            alert("Could not access camera. Please check permissions.");
+        }
+    }
+
+    function stopCamera() {
+        if (stream) {
+            stream.getTracks().forEach(track => track.stop());
+        }
+        clearInterval(intervalId);
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        placeholder.classList.remove('hidden');
+        startButton.classList.remove('hidden');
+        stopButton.classList.add('hidden');
+    }
+
+    async function scanFrame() {
+        if (video.readyState < 2) return;
+        const tempCanvas = document.createElement('canvas');
+        tempCanvas.width = video.videoWidth;
+        tempCanvas.height = video.videoHeight;
+        const tempCtx = tempCanvas.getContext('2d');
+        tempCtx.drawImage(video, 0, 0, tempCanvas.width, tempCanvas.height);
+        const imageData = tempCanvas.toDataURL('image/jpeg');
+
+        const response = await fetch("{{ url_for('process_frame') }}", {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ image: imageData })
+        });
+        const results = await response.json();
+        drawBoxes(results);
+    }
+
+    function drawBoxes(results) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        results.forEach(result => {
+            const box = result.box;
+            const x = box.x * canvas.width;
+            const y = box.y * canvas.height;
+            const width = box.width * canvas.width;
+            const height = box.height * canvas.height;
+
+            ctx.strokeStyle = result.label === 'Mask' ? 'lightgreen' : 'red';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(x, y, width, height);
+            
+            ctx.fillStyle = result.label === 'Mask' ? 'lightgreen' : 'red';
+            ctx.font = '14px Arial';
+            ctx.fillText(result.label, x, y > 10 ? y - 5 : y + 10);
+        });
+    }
+
+    startButton.addEventListener('click', startCamera);
+    stopButton.addEventListener('click', stopCamera);
+</script>
+{% endblock %}
